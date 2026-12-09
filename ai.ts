@@ -1,0 +1,5 @@
+import {GoogleGenerativeAI} from '@google/generative-ai';
+const apiKey=process.env.GEMINI_API_KEY;
+const model=apiKey?new GoogleGenerativeAI(apiKey).getGenerativeModel({model:process.env.GEMINI_MODEL||'gemini-2.0-flash'}):null;
+export async function describeImage(bytes:Buffer,mimeType:string){if(!model)return{};try{const r=await model.generateContent([{inlineData:{data:bytes.toString('base64'),mimeType}},{text:'Describe this found personal item for a campus lost-and-found database. Return JSON only with keys category,color,brand,visible_features,item_type. Do not infer private ownership or identity.'}]);return JSON.parse(r.response.text().replace(/```json|```/g,'').trim())}catch{return{}}}
+export async function explainMatch(lost:any,found:any){if(!model)return null;try{const r=await model.generateContent(`In two concise sentences, explain why these reports could match and mention any conflicting details. Do not claim certainty. LOST: ${JSON.stringify(lost)} FOUND: ${JSON.stringify(found)}`);return r.response.text().slice(0,500)}catch{return null}}
